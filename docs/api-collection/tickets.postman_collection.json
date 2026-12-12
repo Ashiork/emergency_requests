@@ -1,0 +1,165 @@
+{
+  "info": {
+    "name": "Emergency Requests API - ЛР8",
+    "description": "Коллекция для проверки создания, чтения, назначения и смены статуса заявок.\nБазовый URL: http://localhost:5000",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. POST - успешное создание (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Насос участка Б не запускается\",\n  \"siteId\": 2,\n  \"description\": \"После грозы гудит и останавливается через минуту\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "tickets"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. POST - короткая тема (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"abc\",\n  \"siteId\": 1,\n  \"description\": \"Это достаточно длинное описание аварии для проверки\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "tickets"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. GET - одна заявка (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "tickets", "1"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. GET - несуществующий id (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets/999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "tickets", "999999"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. PATCH - статус без исполнителя (409)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"InProgress\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets/1/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "tickets", "1", "status"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. PATCH - назначить исполнителя (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assigneeUserId\": 5\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets/1/assignee",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "tickets", "1", "assignee"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7. PATCH - статус после назначения (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"InProgress\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets/1/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "tickets", "1", "status"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "8. GET - список всех заявок (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/tickets",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "tickets"]
+        }
+      },
+      "response": []
+    }
+  ]
+}
