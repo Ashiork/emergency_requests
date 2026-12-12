@@ -45,3 +45,10 @@ Info: [http://localhost:5000/info](http://localhost:5000/info)
 Базовый URL: [http://localhost:5000](http://localhost:5000)
 
 Файл можно импортировать в Postman.
+
+**База данных**
+
+Скрипты находятся в папке `db/`:
+- `schema.sql` - таблицы, ключи, CHECK, индексы
+- `seed.sql` - учебные данные
+- `queries.sql` - примеры запросов
