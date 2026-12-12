@@ -25,3 +25,14 @@
     npm install  
     npm run dev
 3.  Открыть адрес Vite [http://localhost:5173](http://localhost:5173)
+
+**Запуск backend**
+
+1.  Установить .NET
+2.  В терминале из корня проекта выполнить:
+    cd backend
+    dotnet restore
+    dotnet run
+Swagger: [http://localhost:5000/swagger](http://localhost:5000/swagger)
+Health: [http://localhost:5000/health](http://localhost:5000/health)
+Info: [http://localhost:5000/info](http://localhost:5000/info)
