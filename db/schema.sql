@@ -5,17 +5,17 @@ DROP TABLE IF EXISTS users CASCADE;
 -- Справочник объектов сети
 CREATE TABLE sites (
     id      SERIAL PRIMARY KEY,
-    name    TEXT NOT NULL UNIQUE
+    name    VARCHAR(100) NOT NULL UNIQUE
 );
 
 -- Пользователи
 CREATE TABLE users (
     id          SERIAL PRIMARY KEY,
-    login       TEXT NOT NULL UNIQUE,
+    login       VARCHAR(50) NOT NULL UNIQUE,
     password    TEXT NOT NULL,
-    name        TEXT NOT NULL,
-    surname     TEXT NOT NULL,
-    patronymic  TEXT,
+    name        VARCHAR(100) NOT NULL,
+    surname     VARCHAR(100) NOT NULL,
+    patronymic  VARCHAR(100),
     role        TEXT NOT NULL 
                     CHECK (role IN ('Dispatcher', 'Brigadier', 'ShiftChief'))
 );
@@ -23,9 +23,9 @@ CREATE TABLE users (
 -- Аварийные заявки
 CREATE TABLE tickets (
     id                  SERIAL PRIMARY KEY,
-    number              TEXT NOT NULL UNIQUE,
-    title               TEXT NOT NULL,
-    description         TEXT NOT NULL,
+    number              VARCHAR(20) NOT NULL UNIQUE,
+    title               VARCHAR(80) NOT NULL,
+    description         VARCHAR(500) NOT NULL,
     status              TEXT NOT NULL 
                             CHECK (status IN ('New', 'InProgress', 'Closed', 'Cancelled')),
     site_id             INTEGER NOT NULL REFERENCES sites(id),
