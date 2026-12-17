@@ -1,0 +1,16 @@
+{
+  "ConnectionStrings": {
+    "Default": "Host=localhost;Port=5432;Database=emergency_requests;Username=postgres;Password=1234"
+  },
+  "Jwt": {
+    "Key": "SuperSecretKeyForEmergencyRequests2026AtLeast32Chars!",
+    "Issuer": "EmergencyRequests",
+    "Audience": "EmergencyRequests"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}

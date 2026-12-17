@@ -1,11 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using EmergencyRequests.Dtos;
 using EmergencyRequests.Services;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+
 
 namespace EmergencyRequests.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class TicketsController : ControllerBase
 {
     private readonly ITicketService _ticketService;
@@ -19,8 +23,7 @@ public class TicketsController : ControllerBase
 
     // Создать заявку
     [HttpPost]
-    [ProducesResponseType(typeof(TicketResponse), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [Authorize(Roles = "Dispatcher")]
     public ActionResult<TicketResponse> Create([FromBody] CreateTicketRequest request)
     {
         try
@@ -58,8 +61,7 @@ public class TicketsController : ControllerBase
 
     // Назначить исполнителя
     [HttpPatch("{id:int}/assignee")]
-    [ProducesResponseType(typeof(TicketResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [Authorize(Roles = "Dispatcher")]
     public ActionResult<TicketResponse> Assign(int id, [FromBody] AssignTicketRequest request)
     {
         var ticket = _ticketService.Assign(id, request.AssigneeUserId);
@@ -71,26 +73,34 @@ public class TicketsController : ControllerBase
 
     // Сменить статус
     [HttpPatch("{id:int}/status")]
-    [ProducesResponseType(typeof(TicketResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public ActionResult<TicketResponse> ChangeStatus(int id, [FromBody] ChangeStatusRequest request)
     {
+        var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+        var role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+        var ticket = _ticketService.GetById(id);
+        if (ticket is null) return NotFound();
+
+        // Brigadier может менять только свою заявку
+        if (role == "Brigadier" && ticket.AssigneeUserId != userId)
+        {
+            return Forbid(); // 403
+        }
+
+        // Dispatcher по ТЗ статус не меняет (или разреши, если нужно)
+        if (role == "Dispatcher")
+        {
+            return Forbid();
+        }
+
         try
         {
-            var ticket = _ticketService.ChangeStatus(id, request.Status);
-            if (ticket is null)
-                return NotFound();
-
-            return Ok(ticket);
+            var updated = _ticketService.ChangeStatus(id, request.Status);
+            return Ok(updated);
         }
         catch (InvalidOperationException ex)
         {
             return Conflict(new { title = ex.Message });
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { title = ex.Message });
         }
     }
 }
