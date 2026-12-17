@@ -16,7 +16,7 @@ CREATE TABLE users (
     name        VARCHAR(100) NOT NULL,
     surname     VARCHAR(100) NOT NULL,
     patronymic  VARCHAR(100),
-    role        TEXT NOT NULL 
+    role        VARCHAR(20) NOT NULL 
                     CHECK (role IN ('Dispatcher', 'Brigadier', 'ShiftChief'))
 );
 
@@ -26,7 +26,7 @@ CREATE TABLE tickets (
     number              VARCHAR(20) NOT NULL UNIQUE,
     title               VARCHAR(80) NOT NULL,
     description         VARCHAR(500) NOT NULL,
-    status              TEXT NOT NULL 
+    status              VARCHAR(20) NOT NULL 
                             CHECK (status IN ('New', 'InProgress', 'Closed', 'Cancelled')),
     site_id             INTEGER NOT NULL REFERENCES sites(id),
     created_by_user_id  INTEGER NOT NULL REFERENCES users(id),
