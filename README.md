@@ -49,6 +49,26 @@ Info: [http://localhost:5000/info](http://localhost:5000/info)
 **База данных**
 
 Скрипты находятся в папке `db/`:
-- `schema.sql` - таблицы, ключи, CHECK, индексы
-- `seed.sql` - учебные данные
-- `queries.sql` - примеры запросов
+
+*   `schema.sql` - таблицы, ключи, CHECK, индексы
+*   `seed.sql` - учебные данные
+*   `queries.sql` - примеры запросов
+
+**Подготовка**
+
+1.  Создать БД emergency\_requests
+2.  cd backend && dotnet ef database update
+3.  Задать строку подключения через user-secrets / env
+
+## Запуск
+
+cd backend && dotnet run # http://localhost:5000/swagger  
+cd frontend && npm install && npm run dev # http://localhost:5173
+
+## Учебные логины
+
+dispatcher / Passw0rd! ; engineer / Passw0rd!
+
+## Проверка
+
+Создать заявку → увидеть id в UI, Network и SELECT в БД.

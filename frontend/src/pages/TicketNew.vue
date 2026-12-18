@@ -45,7 +45,10 @@ async function onCreate() {
     })
 
     if (res.ok) {
-      console.log('Создана заявка:', res.data.number)
+      console.log('Создана заявка id=', res.data.id, 'number=', res.data.number)
+      localStorage.setItem('lastCreatedId', String(res.data.id))
+      localStorage.setItem('lastCreatedNumber', res.data.number)
+      
       form.value = { title: '', siteId: 0, description: '' }
       router.push('/')
     } else {
@@ -90,7 +93,6 @@ async function onCreate() {
         <span v-if="errors.description" class="error">{{ errors.description }}</span>
       </div>
 
-      <!-- Кнопка блокируется, пока идет запрос -->
       <button type="submit" :disabled="isSubmitting">
         {{ isSubmitting ? 'Создаем...' : 'Создать' }}
       </button>
