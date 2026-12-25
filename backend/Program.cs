@@ -71,6 +71,27 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     var hasher = scope.ServiceProvider.GetRequiredService<PasswordHasher>();
 
+    if (!db.Roles.Any())
+    {
+        db.Roles.AddRange(
+            new Role { Code = "Dispatcher", Name = "Диспетчер" },
+            new Role { Code = "Brigadier", Name = "Бригадир" },
+            new Role { Code = "ShiftChief", Name = "Начальник смены" }
+        );
+        db.SaveChanges();
+    }
+
+    if (!db.Statuses.Any())
+    {
+        db.Statuses.AddRange(
+            new Status { Code = "New", Name = "Новая" },
+            new Status { Code = "InProgress", Name = "В работе" },
+            new Status { Code = "Closed", Name = "Закрыта" },
+            new Status { Code = "Cancelled", Name = "Отменена" }
+        );
+        db.SaveChanges();
+    }
+
     if (!db.Users.Any())
     {
         db.Users.AddRange(
@@ -80,7 +101,7 @@ using (var scope = app.Services.CreateScope())
                 Password = hasher.Hash("Passw0rd!"),
                 Name = "Анна",
                 Surname = "Иванова",
-                Role = "Dispatcher"
+                RoleId = 1
             },
             new User
             {
@@ -88,7 +109,7 @@ using (var scope = app.Services.CreateScope())
                 Password = hasher.Hash("Passw0rd!"),
                 Name = "Сергей",
                 Surname = "Петров",
-                Role = "Brigadier"
+                RoleId = 2
             }
         );
         db.SaveChanges();

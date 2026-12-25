@@ -25,7 +25,7 @@ public class TicketService : ITicketService
                 Password = "temp",
                 Name = "Анна",
                 Surname = "Иванова",
-                Role = "Dispatcher"
+                RoleId = 1
             };
             _db.Users.Add(user);
             _db.SaveChanges();
@@ -41,12 +41,16 @@ public class TicketService : ITicketService
             request.SiteId = site.Id;
         }
 
+        var newStatus = _db.Statuses.FirstOrDefault(s => s.Code == "New");
+        if (newStatus is null)
+            throw new InvalidOperationException("Статус New не найден в справочнике");
+
         var ticket = new Ticket
         {
             Number = $"AVR-2026-{(_db.Tickets.Count() + 1):D4}",
             Title = request.Title.Trim(),
             Description = request.Description.Trim(),
-            Status = "New",
+            StatusId = newStatus.Id,
             SiteId = request.SiteId,
             CreatedByUserId = creatorId,
             AssigneeUserId = null,
@@ -56,6 +60,7 @@ public class TicketService : ITicketService
 
         _db.Tickets.Add(ticket);
         _db.SaveChanges();
+        _db.Entry(ticket).Reference(t => t.Status).Load();
 
         return ToResponse(ticket);
     }
@@ -63,20 +68,28 @@ public class TicketService : ITicketService
     public IReadOnlyList<TicketResponse> GetAll()
     {
         return _db.Tickets
+            .Include(t => t.Status)
             .OrderByDescending(t => t.CreatedAt)
-            .Select(t => ToResponse(t))
+            .AsEnumerable()
+            .Select(ToResponse)
             .ToList();
     }
 
     public TicketResponse? GetById(int id)
     {
-        var ticket = _db.Tickets.FirstOrDefault(t => t.Id == id);
+        var ticket = _db.Tickets
+            .Include(t => t.Status)
+            .FirstOrDefault(t => t.Id == id);
+
         return ticket is null ? null : ToResponse(ticket);
     }
 
     public TicketResponse? Assign(int id, int assigneeUserId)
     {
-        var ticket = _db.Tickets.FirstOrDefault(t => t.Id == id);
+        var ticket = _db.Tickets
+            .Include(t => t.Status)
+            .FirstOrDefault(t => t.Id == id);
+
         if (ticket is null) return null;
 
         ticket.AssigneeUserId = assigneeUserId;
@@ -86,26 +99,31 @@ public class TicketService : ITicketService
         return ToResponse(ticket);
     }
 
-    public TicketResponse? ChangeStatus(int id, string status)
+    public TicketResponse? ChangeStatus(int id, string statusCode)
     {
-        var ticket = _db.Tickets.FirstOrDefault(t => t.Id == id);
+        var ticket = _db.Tickets
+            .Include(t => t.Status)
+            .FirstOrDefault(t => t.Id == id);
+
         if (ticket is null) return null;
 
-        if (status == "InProgress" && ticket.AssigneeUserId is null)
+        if (statusCode == "InProgress" && ticket.AssigneeUserId is null)
         {
             throw new InvalidOperationException(
                 "Нельзя перевести заявку в InProgress, пока не назначен исполнитель");
         }
 
-        var allowed = new[] { "New", "InProgress", "Closed", "Cancelled" };
-        if (!allowed.Contains(status))
+        var status = _db.Statuses.FirstOrDefault(s => s.Code == statusCode);
+        if (status is null)
         {
-            throw new ArgumentException($"Недопустимый статус: {status}");
+            throw new ArgumentException($"Недопустимый статус: {statusCode}");
         }
 
-        ticket.Status = status;
+        ticket.StatusId = status.Id;
         ticket.UpdatedAt = DateTimeOffset.UtcNow;
         _db.SaveChanges();
+
+        ticket.Status = status;
 
         return ToResponse(ticket);
     }
@@ -117,7 +135,7 @@ public class TicketService : ITicketService
         Title = t.Title,
         SiteId = t.SiteId,
         Description = t.Description,
-        Status = t.Status,
+        Status = t.Status?.Code ?? "New",
         AssigneeUserId = t.AssigneeUserId
     };
 }

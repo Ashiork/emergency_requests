@@ -8,8 +8,9 @@ public class User
     public string Name { get; set; } = string.Empty;
     public string Surname { get; set; } = string.Empty;
     public string? Patronymic { get; set; }
-    public string Role { get; set; } = string.Empty;
+    public int RoleId { get; set; }
 
+    public Role? Role { get; set; }
     public List<Ticket> CreatedTickets { get; set; } = new();
     public List<Ticket> AssignedTickets { get; set; } = new();
 }

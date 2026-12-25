@@ -28,19 +28,19 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request)
     {
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Login == request.Login);
+        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Login == request.Login);
         if (user is null || !_hasher.Verify(request.Password, user.Password))
         {
             return Unauthorized(new { title = "Неверный логин или пароль" });
         }
 
-        var token = GenerateToken(user.Id, user.Login, user.Role);
+        var token = GenerateToken(user.Id, user.Login, user.Role!.Code);
 
         return Ok(new LoginResponse
         {
             Token = token,
             Login = user.Login,
-            Role = user.Role,
+            Role = user.Role!.Code,
             UserId = user.Id
         });
     }

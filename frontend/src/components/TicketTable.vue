@@ -6,6 +6,12 @@ defineProps({
 })
 
 const emit = defineEmits(['assign', 'in-progress'])
+const statusLabels = {
+  New: 'Новая',
+  InProgress: 'В работе',
+  Closed: 'Закрыта',
+  Cancelled: 'Отменена'
+}
 </script>
 
 <template>
@@ -27,7 +33,7 @@ const emit = defineEmits(['assign', 'in-progress'])
         <td>{{ item.number }}</td>
         <td>{{ item.title }}</td>
         <td>{{ item.siteId }}</td>
-        <td>{{ item.status }}</td>
+        <td>{{ statusLabels[item.status] || item.status }}</td>
         <td>{{ item.assigneeUserId ?? '—' }}</td>
         <td>
           <button

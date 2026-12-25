@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216125449_InitialCreate";
+    public override string LastMigrationId => "20261225192230_AddRolesAndStatuses";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,32 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("EmergencyRequests.Models.Role", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("code");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name");
+
+                b.HasKey("Id");
+
+                b.ToTable("roles");
+            });
 
         modelBuilder.Entity("EmergencyRequests.Models.Site", b =>
             {
@@ -45,6 +71,32 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("sites");
+            });
+
+        modelBuilder.Entity("EmergencyRequests.Models.Status", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("code");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name");
+
+                b.HasKey("Id");
+
+                b.ToTable("statuses");
             });
 
         modelBuilder.Entity("EmergencyRequests.Models.Ticket", b =>
@@ -84,10 +136,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer")
                     .HasColumnName("site_id");
 
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("status");
+                b.Property<int>("StatusId")
+                    .HasColumnType("integer")
+                    .HasColumnName("status_id");
 
                 b.Property<string>("Title")
                     .IsRequired()
@@ -106,6 +157,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("CreatedByUserId");
 
                 b.HasIndex("SiteId");
+
+                b.HasIndex("StatusId");
 
                 b.ToTable("tickets");
             });
@@ -133,7 +186,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Password")
                     .IsRequired()
-                    .HasColumnType("text")
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)")
                     .HasColumnName("password");
 
                 b.Property<string>("Patronymic")
@@ -141,10 +195,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(100)")
                     .HasColumnName("patronymic");
 
-                b.Property<string>("Role")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("role");
+                b.Property<int>("RoleId")
+                    .HasColumnType("integer")
+                    .HasColumnName("role_id");
 
                 b.Property<string>("Surname")
                     .IsRequired()
@@ -153,6 +206,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("surname");
 
                 b.HasKey("Id");
+
+                b.HasIndex("RoleId");
 
                 b.ToTable("users");
             });
@@ -175,14 +230,43 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
+                b.HasOne("EmergencyRequests.Models.Status", "Status")
+                    .WithMany("Tickets")
+                    .HasForeignKey("StatusId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.Navigation("AssigneeUser");
 
                 b.Navigation("CreatedByUser");
 
                 b.Navigation("Site");
+
+                b.Navigation("Status");
+            });
+
+        modelBuilder.Entity("EmergencyRequests.Models.User", b =>
+            {
+                b.HasOne("EmergencyRequests.Models.Role", "Role")
+                    .WithMany("Users")
+                    .HasForeignKey("RoleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Role");
+            });
+
+        modelBuilder.Entity("EmergencyRequests.Models.Role", b =>
+            {
+                b.Navigation("Users");
             });
 
         modelBuilder.Entity("EmergencyRequests.Models.Site", b =>
+            {
+                b.Navigation("Tickets");
+            });
+
+        modelBuilder.Entity("EmergencyRequests.Models.Status", b =>
             {
                 b.Navigation("Tickets");
             });
