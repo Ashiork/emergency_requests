@@ -10,8 +10,8 @@ INSERT INTO statuses (code, name) VALUES
 ('Cancelled',   'Отменена');
 
 INSERT INTO users (login, password, name, surname, patronymic, role_id) VALUES
-('dispatcher', 'ЗДЕСЬ_БУДЕТ_ХЕШ', 'Анна', 'Иванова', 'Сергеевна', 1),
-('brigadier',  'ЗДЕСЬ_БУДЕТ_ХЕШ', 'Сергей', 'Петров', 'Иванович', 2);
+('dispatcher', 'AQAAAAIAAYagAAAAENL9BrNHl4F4+gH8g4rQLkWkFwLWwwNDN7BLA7HSzW8SQNP6cXe5XJu0BzEkl1Upbw==', 'Анна', 'Иванова', 'Сергеевна', 1),
+('brigadier',  'AQAAAAIAAYagAAAAEOx1SQEI9kPcdOznrgaOglMDP7BKsMJtGK4FrDBMGw+tkOCQKDVjKIyY+WFLe5E6tg==', 'Сергей', 'Петров', 'Иванович', 2);
 
 INSERT INTO sites (name) VALUES
 ('Котельная №3, ул. Ленина 15'),
