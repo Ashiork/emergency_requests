@@ -92,6 +92,13 @@ public class TicketService : ITicketService
 
         if (ticket is null) return null;
 
+        var statusCode = ticket.Status?.Code;
+        if (statusCode == "Cancelled" || statusCode == "Closed")
+        {
+            throw new InvalidOperationException(
+                $"Нельзя назначить исполнителя: заявка в статусе {statusCode}");
+        }
+
         ticket.AssigneeUserId = assigneeUserId;
         ticket.UpdatedAt = DateTimeOffset.UtcNow;
         _db.SaveChanges();

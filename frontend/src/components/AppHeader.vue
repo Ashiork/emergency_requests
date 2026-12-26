@@ -20,7 +20,6 @@ function onLogout() {
       <router-link to="/new">Создать</router-link> |
       <router-link v-if="!user" to="/login">Вход</router-link>
       <span v-else>
-        {{ user.login }} ({{ user.role }})
         <button type="button" @click="onLogout" style="margin-left: 8px;">Выйти</button>
       </span>
     </nav>

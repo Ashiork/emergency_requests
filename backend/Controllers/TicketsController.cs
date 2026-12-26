@@ -64,11 +64,18 @@ public class TicketsController : ControllerBase
     [Authorize(Roles = "Dispatcher")]
     public ActionResult<TicketResponse> Assign(int id, [FromBody] AssignTicketRequest request)
     {
-        var ticket = _ticketService.Assign(id, request.AssigneeUserId);
-        if (ticket is null)
-            return NotFound();
+        try
+        {
+            var ticket = _ticketService.Assign(id, request.AssigneeUserId);
+            if (ticket is null)
+                return NotFound();
 
-        return Ok(ticket);
+            return Ok(ticket);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { title = ex.Message });
+        }
     }
 
     // Сменить статус
@@ -81,13 +88,11 @@ public class TicketsController : ControllerBase
         var ticket = _ticketService.GetById(id);
         if (ticket is null) return NotFound();
 
-        // Brigadier может менять только свою заявку
         if (role == "Brigadier" && ticket.AssigneeUserId != userId)
         {
-            return Forbid(); // 403
+            return Forbid();
         }
 
-        // Dispatcher по ТЗ статус не меняет (или разреши, если нужно)
         if (role == "Dispatcher")
         {
             return Forbid();
